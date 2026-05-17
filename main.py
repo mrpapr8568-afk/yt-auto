@@ -23,6 +23,12 @@ except Exception as e:
 
 # Fix Windows console encoding
 os.environ["PYTHONIOENCODING"] = "utf-8"
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 # Setup Folder Structure (STEP 2)
 FOLDERS = [
