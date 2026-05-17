@@ -14,7 +14,7 @@ class ClipAgent:
         self.min_clip = min_clip or MIN_CLIP_DURATION
         self.max_clip = max_clip or MAX_CLIP_DURATION
 
-    def detect_highlights(self, video_path: str) -> list:
+    def detect_highlights(self, video_path: str, percentile: int = 85) -> list:
         log.info(f"Analyzing video: {video_path}")
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
@@ -65,8 +65,8 @@ class ClipAgent:
             avg = np.mean([s[1] for s in scores[start:end]])
             smoothed.append((scores[i][0], avg))
 
-        # Find top moments above 85th percentile
-        threshold = np.percentile([s[1] for s in smoothed], 85)
+        # Find top moments above percentile threshold
+        threshold = np.percentile([s[1] for s in smoothed], percentile)
         highlights = []
         in_highlight = False
         start_time = 0
@@ -122,3 +122,15 @@ class ClipAgent:
     def run(self, video_path: str, run_id: str) -> str:
         highlights = self.detect_highlights(video_path)
         return self.extract_clip(video_path, highlights[0], run_id)
+
+    def run_with_fallback(self, video_path: str, run_id: str) -> str:
+        highlights = self.detect_highlights(video_path, percentile=85)
+        if highlights and highlights[0]["score"] > 0:
+            return self.extract_clip(video_path, highlights[0], run_id)
+        log.warning("No strong highlights at 85th percentile, retrying at 70th...")
+        highlights = self.detect_highlights(video_path, percentile=70)
+        if highlights and highlights[0]["score"] > 0:
+            return self.extract_clip(video_path, highlights[0], run_id)
+        log.warning("No highlights found at all. Using first 30 seconds.")
+        fallback = {"start": 0, "end": 30, "score": 0, "duration": 30}
+        return self.extract_clip(video_path, fallback, run_id)

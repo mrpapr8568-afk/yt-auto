@@ -61,13 +61,21 @@ class EditAgent:
         words = script_data.get("words", [])
 
         if not words:
-            # Fallback: split full script evenly
-            full = script_data["full_script"]
+            full = script_data.get("full_script", "")
             word_list = full.split()
             chunk_size = 3
             chunks = [" ".join(word_list[i:i+chunk_size]) for i in range(0, len(word_list), chunk_size)]
-            duration = 30 / len(chunks)
-            words = [{"word": c, "start": i*duration, "end": (i+1)*duration} for i, c in enumerate(chunks)]
+            total_duration = 30.0
+            card_duration = max(1.5, total_duration / max(len(chunks), 1))
+            words = [{"word": c, "start": i * card_duration, "end": (i + 1) * card_duration} for i, c in enumerate(chunks)]
+
+        # Group words into 3-word subtitle cards
+        grouped = []
+        for i in range(0, len(words), 3):
+            chunk = words[i:i+3]
+            text = " ".join(w["word"] for w in chunk)
+            grouped.append({"word": text, "start": chunk[0]["start"], "end": chunk[-1]["end"]})
+        words = grouped
 
         with open(srt_path, "w", encoding="utf-8") as f:
             for i, w in enumerate(words):
@@ -87,7 +95,7 @@ class EditAgent:
 
     def burn_subtitles(self, clip_path: str, srt_path: str, run_id: str) -> str:
         out = str(TEMP_DIR / f"{run_id}_subbed.mp4")
-        style = "FontName=Arial,FontSize=18,Bold=1,PrimaryColour=&HFFFFFF,OutlineColour=&H000000,Outline=3,Alignment=2"
+        style = "FontName=Arial,FontSize=22,Bold=1,PrimaryColour=&HFFFFFF,OutlineColour=&H000000,Outline=3,Shadow=1,Alignment=2,MarginV=40"
         # FFmpeg on Windows needs forward slashes and escaped colons in subtitle paths
         safe_srt = srt_path.replace("\\", "/").replace(":", r"\\:")
         cmd = [
@@ -104,6 +112,9 @@ class EditAgent:
         return out
 
     def overlay_audio(self, clip_path: str, voice_path: str, run_id: str) -> str:
+        if not voice_path or not os.path.exists(voice_path):
+            log.warning("No voiceover file found, skipping audio overlay.")
+            return clip_path
         out = str(TEMP_DIR / f"{run_id}_voiced.mp4")
         # Mix original audio (low) with voiceover (high)
         cmd = [

@@ -1,5 +1,6 @@
 import os
 import json
+import pickle
 from pathlib import Path
 from utils.logger import setup_logger
 
@@ -8,15 +9,33 @@ try:
     import googleapiclient.discovery
     import googleapiclient.errors
     from googleapiclient.http import MediaFileUpload
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request
     GOOGLE_API_AVAILABLE = True
 except ImportError:
     GOOGLE_API_AVAILABLE = False
 
 log = setup_logger("upload_agent")
+TOKEN_PATH = "token.pickle"
 
 class UploadAgent:
     def __init__(self):
         self.scopes = ["https://www.googleapis.com/auth/youtube.upload"]
+
+    def _get_credentials(self):
+        creds = None
+        if os.path.exists(TOKEN_PATH):
+            with open(TOKEN_PATH, "rb") as f:
+                creds = pickle.load(f)
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        if not creds or not creds.valid:
+            flow = google_auth_oauthlib.flow.InstalledAppFlow.from_client_secrets_file(
+                "credentials.json", self.scopes)
+            creds = flow.run_local_server(port=0)
+            with open(TOKEN_PATH, "wb") as f:
+                pickle.dump(creds, f)
+        return creds
 
     def run(self, metadata: dict, run_id: str):
         if not GOOGLE_API_AVAILABLE:
@@ -39,11 +58,7 @@ class UploadAgent:
 
         log.info("Starting YouTube upload...")
         try:
-            # Authenticate
-            # Note: This will open a browser window the first time
-            flow = google_auth_oauthlib.flow.InstalledAppFlow.from_client_secrets_file(creds_path, self.scopes)
-            credentials = flow.run_local_server(port=0)
-            
+            credentials = self._get_credentials()
             youtube = googleapiclient.discovery.build("youtube", "v3", credentials=credentials)
 
             # Metadata

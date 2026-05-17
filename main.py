@@ -87,14 +87,7 @@ def run_pipeline(input_video: str, game_type: str = None):
     try:
         log.info("[1/6] CLIP AGENT")
         clip_agent = ClipAgent(game_type=game)
-        try:
-            # Current clip agent returns out_path
-            clip_path = clip_agent.run(input_video, run_id)
-        except Exception:
-            log.warning("Clip extraction failed, retrying with 70th percentile...")
-            # We don't have a dynamic percentile param in the current ClipAgent without refactor, 
-            # but we can try just re-running or modifying it. For now, try running it again.
-            clip_path = clip_agent.run(input_video, run_id)
+        clip_path = clip_agent.run_with_fallback(input_video, run_id)
     except Exception as e:
         log.error(f"ClipAgent completely failed: {e}")
         return None # Cannot proceed without clip
@@ -142,7 +135,11 @@ def run_pipeline(input_video: str, game_type: str = None):
         metadata_res = packager.run(script_data, final_video, run_id)
     except Exception as e:
         log.error(f"PackagingAgent failed: {e}")
-        metadata_res = {"title": "Unknown", "hashtags": "", "metadata_file": ""}
+        metadata_res = {"title": "Unknown", "hashtags": "", "metadata_file": "", "hook": ""}
+
+    if metadata_res:
+        from utils.knowledge_writer import write_knowledge_entry
+        write_knowledge_entry(run_id, metadata_res, config)
 
     # Agent 6 - Upload
     if config.get("youtube_upload", False):

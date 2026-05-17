@@ -1,6 +1,7 @@
 # Environments
 venv/
 .env
+token.pickle
 
 # Python
 __pycache__/

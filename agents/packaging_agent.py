@@ -6,23 +6,25 @@ from utils.config import OUTPUT_DIR
 log = setup_logger("packaging_agent")
 
 TITLE_TEMPLATES = [
-    "They Didn't See This Coming",
-    "This Clip Broke the Lobby",
-    "No One Was Ready For This",
-    "The Moment Everything Changed",
-    "Pure Skill, Zero Luck",
-    "How Is This Even Legal?!",
-    "Wait For It...",
-    "This Should Be Illegal",
+    "They Didn't See This Coming 💀",
+    "This Clip Broke the Lobby 🔥",
+    "No One Was Ready For This 😤",
+    "Pure Skill, Zero Luck 🎯",
+    "How Is This Even Legal?! 🤯",
+    "Wait For It... ⚡",
+    "This Should Be Illegal 👀",
+    "They Thought They Had Me 😈",
+    "The Lobby Was Never The Same 💥",
+    "I Can't Believe This Worked 🤦",
 ]
 
 HASHTAG_POOLS = {
     "fps": ["#gaming", "#fps", "#clips", "#highlights", "#clutch", "#gamer",
-            "#gamingclips", "#shooter", "#noob", "#ranked", "#pro", "#gaming2024",
-            "#fyp", "#viral", "#shorts"],
+            "#gamingclips", "#shooter", "#ranked", "#pro", "#fyp", "#viral",
+            "#shorts", "#youtube", "#youtubeshortsclips", "#gamingshorts"],
     "general": ["#gaming", "#clips", "#highlights", "#gamer", "#gamingcommunity",
-                "#fyp", "#viral", "#shorts", "#youtube", "#content", "#streamer",
-                "#twitch", "#gameplay", "#gaminglife", "#insane"]
+                "#fyp", "#viral", "#shorts", "#youtube", "#streamer",
+                "#twitch", "#gameplay", "#gamingshorts", "#insane", "#trending"]
 }
 
 class PackagingAgent:
@@ -36,11 +38,12 @@ class PackagingAgent:
 
     def generate_description(self, script_data: dict, title: str) -> str:
         hook = script_data.get("hook", "Watch this insane clip.")
+        niche = self.game_type.upper()
         desc = (
             f"{hook}\n\n"
-            f"Drop a comment if you've ever pulled off something like this. "
-            f"Like and subscribe for daily clips!\n\n"
-            f"Raw gameplay -> fully edited -> zero manual work."
+            f"Best {niche} clips daily. Drop a comment if you've ever pulled off something like this.\n"
+            f"Like + Subscribe for more 🔥\n\n"
+            f"#gaming #shorts #viral"
         )
         return desc
 
@@ -62,4 +65,10 @@ class PackagingAgent:
         description = self.generate_description(script_data, title)
         hashtags = self.generate_hashtags()
         metadata_path = self.save(title, description, hashtags, video_path, run_id)
-        return {"title": title, "description": description, "hashtags": hashtags, "metadata_file": metadata_path}
+        return {
+            "title": title,
+            "description": description,
+            "hashtags": hashtags,
+            "metadata_file": metadata_path,
+            "hook": script_data.get("hook", ""),
+        }
