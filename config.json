@@ -1,0 +1,8 @@
+{
+  "niche": "gaming",
+  "game_type": "fps",
+  "interval_hours": 6,
+  "youtube_upload": false,
+  "obsidian_vault_path": "",
+  "auto_cleanup": true
+}

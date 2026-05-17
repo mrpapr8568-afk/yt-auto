@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Auto Engine</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <i class="ph-fill ph-video-camera"></i>
+                <h2>AutoEngine</h2>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active" data-target="upload-section">
+                    <i class="ph ph-upload-simple"></i> Upload
+                </a>
+                <a href="#" class="nav-item" data-target="status-section">
+                    <i class="ph ph-activity"></i> Live Status
+                </a>
+                <a href="#" class="nav-item" data-target="gallery-section">
+                    <i class="ph ph-film-strip"></i> Gallery
+                </a>
+            </nav>
+            <div class="system-status">
+                <div class="status-indicator"></div>
+                <span id="sys-status-text">System Idle</span>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Upload Section -->
+            <section id="upload-section" class="content-section active">
+                <header>
+                    <h1>Upload Gameplay</h1>
+                    <p>Drop your raw footage here to begin the autonomous pipeline.</p>
+                </header>
+
+                <div class="upload-area glass-panel" id="drop-zone">
+                    <i class="ph-duotone ph-cloud-arrow-up upload-icon"></i>
+                    <h3>Drag & Drop Video Files</h3>
+                    <p>or click to browse (.mp4, .mkv, .avi)</p>
+                    <input type="file" id="file-input" multiple accept="video/mp4,video/x-matroska,video/avi" hidden>
+                    <button class="btn primary-btn" onclick="document.getElementById('file-input').click()">Select Files</button>
+                </div>
+
+                <div class="upload-controls glass-panel">
+                    <div class="control-group">
+                        <label>Game Type:</label>
+                        <select id="game-type-select">
+                            <option value="fps">FPS (Valorant, CS:GO, Apex)</option>
+                            <option value="general">General (Minecraft, GTA, etc)</option>
+                        </select>
+                    </div>
+                    <button class="btn glow-btn" id="start-pipeline-btn">
+                        <i class="ph-bold ph-play"></i> Start Automation
+                    </button>
+                </div>
+            </section>
+
+            <!-- Status Section -->
+            <section id="status-section" class="content-section">
+                <header>
+                    <h1>Pipeline Status</h1>
+                    <p>Live console output from the AI agents.</p>
+                </header>
+
+                <!-- Visual Pipeline Tracker -->
+                <div class="pipeline-tracker glass-panel">
+                    <div class="step" id="step-1">
+                        <div class="step-icon"><i class="ph ph-scissors"></i></div>
+                        <div class="step-label">Clips</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step-2">
+                        <div class="step-icon"><i class="ph ph-article"></i></div>
+                        <div class="step-label">Script</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step-3">
+                        <div class="step-icon"><i class="ph ph-microphone-stage"></i></div>
+                        <div class="step-label">Voice</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step-4">
+                        <div class="step-icon"><i class="ph ph-video-camera"></i></div>
+                        <div class="step-label">Edit</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step-5">
+                        <div class="step-icon"><i class="ph ph-package"></i></div>
+                        <div class="step-label">Package</div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step-6">
+                        <div class="step-icon"><i class="ph ph-upload"></i></div>
+                        <div class="step-label">Upload</div>
+                    </div>
+                </div>
+
+                <div class="terminal-container glass-panel">
+                    <div class="terminal-header">
+                        <div class="mac-btns">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="terminal-title">engine_log.txt</div>
+                    </div>
+                    <div class="terminal-body" id="log-output">
+                        <!-- Logs injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gallery Section -->
+            <section id="gallery-section" class="content-section">
+                <header>
+                    <h1>Output Gallery</h1>
+                    <p>Your finished, ready-to-post short form content.</p>
+                </header>
+                <div class="gallery-grid" id="video-gallery">
+                    <!-- Videos injected here -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Message</div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Environments
+venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Output and Temp Folders
+output/
+temp/
+logs/
+audio/
+input/
+archive/
+music/
+
+# IDE
+.vscode/
+.idea/
+
+# Mac
+.DS_Store
